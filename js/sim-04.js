@@ -311,7 +311,7 @@ function restore(){try{const j=JSON.parse(localStorage.getItem("casm-ccna3")||"n
 function topo(){
   const q=S.set[S.cur],Y=LAY[layout],col={warn:"#fbbf24",down:"#f87171"};let lk=Object.assign({},q.lk&&typeof q.lk==="object"?q.lk:{});
   if(q.kind==="lab"&&q.lk)lk={[q.lk]:checkLab(q,S.labs[S.cur])?"hl":"warn"};
-  if(lk.sw1pc1&&!lk.tel1pc1)lk.tel1pc1=lk.sw1pc1;
+  if(lk.sw1pc1&&!lk.tel1pc1)lk.tel1pc1=lk.sw1pc1;["sw1pc1","tel1pc1"].forEach(k=>{if(lk[k])lk[k]="hl"});
   let s=`<svg viewBox="${Y.vb}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Topología del laboratorio">`;
   for(const id in Y.LK){const [p,labs,f]=Y.LK[id],st=lk[id];const c=col[st]||(f?"var(--accent)":"var(--green)");s+=`<path d="${p}" fill="none" style="stroke:${c}" stroke-width="${st?5.5:3.5}" ${f?'stroke-dasharray="9 6"':""}/>`;
     labs.forEach(([t,x,y])=>{const W=t.length*Y.cw+10,H=Y.lf+8;s+=`<rect x="${x}" y="${y-H/2-1}" width="${W}" height="${H}" rx="5" style="fill:var(--inset);stroke:var(--line)"/><text x="${x+5}" y="${y+Y.lf*.35}" font-family="JetBrains Mono,monospace" font-weight="600" font-size="${Y.lf}" style="fill:var(--text)">${t}</text>`})}
