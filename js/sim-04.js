@@ -64,13 +64,11 @@ AP1         Gig 1/0/10      131      T B I       C9120AXI    Gig 0`],
 SW2:["show cdp neighbors",`Device ID   Local Intrfce   Holdtme  Capability  Platform    Port ID
 SW1         Gig 1/1/1       148      S I         C9300-24P   Gig 1/1/1
 R1          Gig 1/0/24      163      R B S I     ISR4331     Gig 0/0/0
-R2          Gig 1/0/22      151      R B S I     ISR4331     Gig 0/0/0
 R3          Gig 1/0/23      144      R B S I     ISR4331     Gig 0/0/0`],
 R1:["show cdp neighbors",`Device ID   Local Intrfce   Holdtme  Capability  Platform    Port ID
 SW2         Gig 0/0/0       139      S I         C9300-24T   Gig 1/0/24
 R2          Gig 0/0/1       171      R B S I     ISR4331     Gig 0/0/1`],
 R2:["show cdp neighbors",`Device ID   Local Intrfce   Holdtme  Capability  Platform    Port ID
-SW2         Gig 0/0/0       136      S I         C9300-24T   Gig 1/0/22
 R1          Gig 0/0/1       158      R B S I     ISR4331     Gig 0/0/1`],
 R3:["show cdp neighbors",`Device ID   Local Intrfce   Holdtme  Capability  Platform    Port ID
 SW2         Gig 0/0/0       142      S I         C9300-24T   Gig 1/0/23`],
