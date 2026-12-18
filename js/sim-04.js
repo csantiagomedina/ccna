@@ -280,10 +280,19 @@ function simulate(spec){const st=newLab(spec);if(checkLab(spec,st))return "initi
 const $=id=>document.getElementById(id);
 const L4="ABCD";
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const SEENK="casm-ccna-vistas",TABK="casm-ccna-tab";
+const qid=x=>String(x.t||"")+"|"+String(x.q||x.title||"");
+const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+const seenGet=()=>{try{const a=JSON.parse(localStorage.getItem(SEENK)||"[]");return new Set(Array.isArray(a)?a:[])}catch(e){return new Set()}};
+const seenPut=s=>{try{localStorage.setItem(SEENK,JSON.stringify([...s]))}catch(e){}};
+/* Toma n del grupo sin repetir lo ya visto en este navegador; si el grupo se agota, lo reinicia. */
+function pickFresh(pool,n,seen){const id=x=>hsh(qid(x));let out=shuffle(pool.filter(x=>!seen.has(id(x)))).slice(0,n);
+  if(out.length<n){pool.forEach(x=>seen.delete(id(x)));out=out.concat(shuffle(pool.filter(x=>!out.includes(x))).slice(0,n-out.length))}
+  out.forEach(x=>seen.add(id(x)));return out}
 function mixOpts(m){const p=shuffle([0,1,2,3]);return Object.assign({},m,{o:p.map(i=>m.o[i]),a:p.indexOf(m.a),w:m.w?p.map(i=>m.w[i]):null})}
 let S={set:[],ans:[],shown:[],labs:[],cur:0,mode:"eval",finished:false,src:"",sel:"SW1"};
 let layout="w",armedF=false,armedR=false,ctl=null;
-function bankSet(){const out=[];for(let d=0;d<5;d++){const lab=LABN[d]?shuffle(BL.filter(x=>x.d===d))[0]:null;const m=shuffle(BM.filter(x=>x.d===d&&(!lab||x.t!==lab.t))).slice(0,NUM[d]-(lab?1:0)).map(x=>Object.assign({kind:"mcq"},mixOpts(x)));out.push(...m);if(lab)out.push(Object.assign({kind:"lab"},clone(lab)))}return out}
+function bankSet(){const seen=seenGet(),out=[];for(let d=0;d<5;d++){const lab=LABN[d]?pickFresh(BL.filter(x=>x.d===d),1,seen)[0]:null;const m=pickFresh(BM.filter(x=>x.d===d&&(!lab||x.t!==lab.t)),NUM[d]-(lab?1:0),seen).map(x=>Object.assign({kind:"mcq"},mixOpts(x)));out.push(...m);if(lab)out.push(Object.assign({kind:"lab"},clone(lab)))}seenPut(seen);return out}
 function loadSet(set,src){S.set=set;S.ans=set.map(()=>null);S.shown=set.map(()=>false);S.lock=set.map(()=>false);S.labs=set.map(q=>q.kind==="lab"?newLab(q):null);S.cur=0;S.finished=false;S.src=src;S.sel=firstDev(set[0]);armedF=false;$("finish").textContent="Terminar evaluación";save()}
 const firstDev=q=>q.kind==="lab"?q.dev:Object.keys(q.ex||{})[0]||(q.hl&&q.hl[0])||"SW1";
 const answered=i=>S.set[i].kind==="lab"?S.labs[i].log.length>0:S.ans[i]!==null;
@@ -494,7 +503,8 @@ addEventListener("resize",fit);
 const ro2=new ResizeObserver(fit);ro2.observe(document.querySelector("header"));ro2.observe($("resbox"));ro2.observe(document.querySelector(".bar1"));
 
 if(typeof claude==="undefined"){$("rl").textContent="Nuevo set aleatorio";$("reset").title="Genera un set nuevo con el banco local de preguntas y laboratorios";}
-if(!restore())loadSet(bankSet(),`Set: <b>banco local aleatorio</b> · ${stamp()} · listo`);
+let tabOk=false;try{tabOk=sessionStorage.getItem(TABK)==="1";sessionStorage.setItem(TABK,"1")}catch(e){}
+if(!(tabOk&&restore()))loadSet(bankSet(),`Set: <b>banco local aleatorio</b> · ${stamp()} · listo`);
 layout=pickLay();
 render();
 }
